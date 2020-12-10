@@ -26,3 +26,12 @@ Since **Delta(P_rr)** and **Delta(P_cc)** can be separately sampled from FCU odo
 
 ## Sampling Strategy
 We introduce one sampling strategy to provide more accurate and less noisy data of **{Delta(P_rr)_i}** and **{Delta(P_cc)_i}**. Since VIO has a good pose estimation locally, **Delta(P_cc)** should be accurate and reliable. Thus, we sample position points from their odometry and then obtain **{Delta(P_rr)_i}** and **{Delta(P_cc)_i}** from the differences of successive points.  
+
+## Appendix
+#### PX4 and Realsense T265 coordinate systems
+
+[PX4 coordinate system](https://dev.px4.io/v1.9.0/en/ros/external_position_estimation.html#ros_reference_frames)  
+ENU(X East, Y North, and Z Up) has been used here.
+
+[Realsense T265 coordinate system](https://github.com/IntelRealSense/librealsense/blob/master/doc/t265.md)  
+![realsense t265 external calibration](https://github.com/ZhiangChen/gps_vio/blob/master/doc/T265_sensor_extrinsics.png)
