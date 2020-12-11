@@ -22,7 +22,7 @@ We substitute Eq(3) to Eq(1)
 
 Eq.(4): **Delta(p_rr) = Delta(p_rc) = T_rc*Delta(p_cc)**.  
 
-Since **Delta(p_rr)** and **Delta(p_cc)** can be separately sampled from FCU odometry and VIO odometry, we can estimate **T_rc** in the linear system. **T_rc** can be estimated from linear regression from a bunch of **Delta(p_rr)** and **Delta(p_cc)** pairs. However, in practice, there may be large noises in  **p_rr(t)** and **p_cc(t)** due to the inaccurate estimation of FCU and VIO. RANSAC has been commonly used for such scenarios with large noises in data. Here, an [M-estimator or Robust Error Model](https://gtsam.org/2019/09/20/robust-noise-model.html) is used to reduce the effect of outliers.
+Since **Delta(p_rr)** and **Delta(p_cc)** can be separately sampled from FCU odometry and VIO odometry, we can estimate **T_rc** in the linear system. **T_rc** can be estimated from linear regression from a bunch of **Delta(p_rr)** and **Delta(p_cc)** pairs. However, in practice, there may be large noises in  **p_rr(t)** and **p_cc(t)** due to the inaccurate estimation of FCU and VIO. RANSAC has been commonly used for such scenarios with large noises in data. Here, RANSAC is used to reduce the effect of outliers.
 
 ## Sampling Strategy
 We introduce one sampling strategy to provide more accurate and less noisy data of **{Delta(p_rr)_i}** and **{Delta(p_cc)_i}**. Since VIO has a good pose estimation locally, **Delta(p_cc)** should be accurate and reliable. Thus, we sample position points from their odometry and then obtain **{Delta(p_rr)_i}** and **{Delta(p_cc)_i}** from the differences of successive points.  
