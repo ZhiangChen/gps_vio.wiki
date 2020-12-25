@@ -1,6 +1,6 @@
 The external calibration for T265 is to find the estimates of the transform between the T265 and Pixhawk FCU.
 
-## Estimation Method
+## Estimating Projection Matrix
 Before introducing how to estimate the transform between camera and UAV. Let us first define some math notations for conciseness. 
 
 **p_cc**: camera position in camera coordinates.  
@@ -22,10 +22,28 @@ We substitute Eq(3) to Eq(1)
 
 Eq.(4): **Delta(p_rr) = Delta(p_rc) = T_rc*Delta(p_cc)**.  
 
-Since **Delta(p_rr)** and **Delta(p_cc)** can be separately sampled from FCU odometry and VIO odometry, we can estimate **T_rc** in the linear system. **T_rc** can be estimated from linear regression from a bunch of **Delta(p_rr)** and **Delta(p_cc)** pairs. However, in practice, there may be large noises in  **p_rr(t)** and **p_cc(t)** due to the inaccurate estimation of FCU and VIO. RANSAC is used to reduce the effect of outliers and find estimates of **T_rc**.
+Since **Delta(p_rr)** and **Delta(p_cc)** can be separately sampled from FCU odometry and VIO odometry, we can estimate **T_rc** in the linear system. **T_rc** can be estimated from linear regression from a bunch of **Delta(p_rr)** and **Delta(p_cc)** pairs. However, in practice, there may be large noises in  **p_rr(t)** and **p_cc(t)** due to the inaccurate estimation of FCU and VIO. RANSAC is used to reduce the effect of outliers and find a projection matrix between **p_rr(t)** and **p_cc(t)**. We denote the projection matrix as **P**, then we need to find the closest transform **T_rc** (in SE(3)) to the projection matrix **P**, which is introduced in the next section. To use RANSAC, we reframe the transform linear system as follows.
+
+![img](https://github.com/ZhiangChen/gps_vio/blob/master/doc/linear_system_external_calib.png)
+
+To estimate the 12 elements in the projection matrix, we need as least four pairs of **Delta(p_rr)** and **Delta(p_cc)**. Since we are using RANSAC, many more sample points will be collected and used. 
+
+## Estimating Transform from Projection
+There are several ways to estimate a transform (in SE(3)) from a projection matrix. 
+#### 1. Rotation matrix (SO(3)) SVD
+This method is straightforward. **[U, S, V] = SVD(P)**. Then we get rotation matrix **R=UV**, and the translation vector is using **[t_1, t_2, t_3]**. (Need to check if there is a scaling problem because **det(R)=1**)
+
+#### 2. Nearest orthogonal matrix 
+http://people.csail.mit.edu/bkph/articles/Nearest_Orthonormal_Matrix.pdf
+
+#### 3. Frobenius-norm sense with SVD
+![img](https://github.com/ZhiangChen/gps_vio/blob/master/doc/frobenius-norm_sense_w_SVD.png)
+
+#### 4. Iterative rotation matrix and translation
+We use method 1 or method 2 to find the rotation matrix first, and then fix the rotation matrix and run RANSAC to estimate the translation vector. For the next iteration, we fix the new translation vector, and run RANSAC and do the same process to estimate the rotation matrix. 
 
 ## Sampling Strategy
-We introduce one sampling strategy to provide more accurate and less noisy data of **{Delta(p_rr)_i}** and **{Delta(p_cc)_i}**. Since VIO has a good pose estimation locally, **Delta(p_cc)** should be accurate and reliable. Thus, we sample position points from their odometry and then obtain **{Delta(p_rr)_i}** and **{Delta(p_cc)_i}** from the differences of successive points.  
+We introduce one sampling strategy to provide more accurate and less noisy data of **{Delta(p_rr)_i}** and **{Delta(p_cc)_i}**. Since VIO has a good pose estimation locally, **Delta(p_cc)** should be locally accurate and reliable. Thus, we sample position points from their odometry and then obtain **{Delta(p_rr)_i}** and **{Delta(p_cc)_i}** from the differences of successive points. The position points are sampled by a random Euclidean distance threshold, **d~ U(0, m)**, where **m** is the largest distance threshold between two sampling points. A position point will be added to the sample data once its distance to the previous sampling point is greater than a threshold. 
 
 ## Future Work
 The above estimation method requires the movement to be translational. Here is an idea of expanding the calibration to any type of movement. Let us denote **P_rr** as UAV pose in UAV coordinates, **P_rr = [R_rr | p_rr]**. Then the UAV rotation transform is **R = [R_rr | 0]** in **SE(3)**. When the rotation is considered, Eq.(2) and Eq.(3) can be extended to any type of movement,
