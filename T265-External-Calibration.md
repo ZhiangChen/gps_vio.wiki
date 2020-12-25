@@ -36,9 +36,9 @@ This method is straightforward. **[U, S, V] = SVD(P)**. Then we get rotation mat
 #### 2. Nearest orthogonal matrix 
 http://people.csail.mit.edu/bkph/articles/Nearest_Orthonormal_Matrix.pdf
 
-#### 3. Frobenius-norm sense with SVD
-![img](https://github.com/ZhiangChen/gps_vio/blob/master/doc/frobenius-norm_sense_w_SVD.png)
-
+#### 3. Frobenius-norm sense with SVD 
+![img](https://github.com/ZhiangChen/gps_vio/blob/master/doc/frobenius-norm_sense_w_SVD.png)  
+More details can be found in Pose from known 3D points by Trym Vegard Haavardsholm (Appendix).
 #### 4. Iterative rotation matrix and translation
 We use method 1 or method 2 to find the rotation matrix first, and then fix the rotation matrix and run RANSAC to estimate the translation vector. For the next iteration, we fix the new translation vector, and run RANSAC and do the same process to estimate the rotation matrix. 
 
@@ -63,3 +63,5 @@ ENU(X East, Y North, and Z Up) has been used here.
 
 [Realsense T265 coordinate system](https://github.com/IntelRealSense/librealsense/blob/master/doc/t265.md)  
 ![realsense t265 external calibration](https://github.com/ZhiangChen/gps_vio/blob/master/doc/T265_sensor_extrinsics.png)
+
+[Pose from known 3D points by Trym Vegard Haavardsholm](https://www.uio.no/studier/emner/matnat/its/nedlagte-emner/UNIK4690/v16/forelesninger/lecture_5_2_pose_from_known_3d_points.pdf)
