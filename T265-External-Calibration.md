@@ -12,7 +12,10 @@ We can get the camera pose in UAV coordinates,
 
 Eq.(1): **p_rc = T_rc*p_cc**.  
 
-**T_rc** is the transform to be estimated. If we have a bunch of **{p_cc(t)}** and **{p_rc(t)}**, **T_rc** can be estimated in the above linear system. However, **{p_rc(t)}** is unknown. To solve the problem, we assume the UAV only translates during calibration. Since the camera is fixed on UAV, so the relative position between **p_rr** and **p_rc** is a constant (when no rotation movement is involved). 
+**T_rc = [R|t]** is the transform to be estimated. If we have a bunch of **{p_cc(t)}** and **{p_rc(t)}**, **T_rc** can be estimated in the above linear system. However, **{p_rc(t)}** is unknown. 
+
+#### 1. Estimating Rotation Matrix
+To solve the problem, we assume the UAV only translates during calibration. Since the camera is fixed on UAV, so the relative position between **p_rr** and **p_rc** is a constant (when no rotation movement is involved). 
 
 Eq.(2): **p_rc - p_rr = p_const**  
 or  
@@ -22,9 +25,28 @@ We substitute Eq(3) to Eq(1)
 
 Eq.(4): **Delta(p_rr) = Delta(p_rc) = T_rc*Delta(p_cc)**.  
 
-Since **Delta(p_rr)** and **Delta(p_cc)** can be separately sampled from FCU odometry and VIO odometry, we can estimate **T_rc** in the linear system. **T_rc** can be estimated from linear regression from a bunch of **Delta(p_rr)** and **Delta(p_cc)** pairs. However, in practice, there may be large noises in  **p_rr(t)** and **p_cc(t)** due to the inaccurate estimation of FCU and VIO. RANSAC is used to reduce the effect of outliers and find a projection matrix between **p_rr(t)** and **p_cc(t)**. We denote the projection matrix as **P**, then we need to find the closest transform **T_rc** (in SE(3)) to the projection matrix **P**, which is introduced in the next section. To use RANSAC, we reframe the transform linear system as follows.
-
+From a bunch of **Delta(p_rr)** and **Delta(p_cc)** pairs, which can be separately sampled from FCU odometry and VIO odometry, we can only estimate the rotation matrix in **T_rc** using the above linear system, which is shown as follows.  
 ![img](https://github.com/ZhiangChen/gps_vio/blob/master/doc/linear_system_external_calib.png)
+
+Note only rotation matrix can be estimated if only translational motion is involved. 
+
+#### 2. Estimating Translation Matrix
+The above estimation method requires the movement to be translational. Here is an idea of expanding the calibration to any type of movement. Let us denote **P_rr** as UAV pose in UAV coordinates, **P_rr = [R_rr | p_rr]**. Then the UAV rotation transform is **T_R = [R_rr | 0]** in **SE(3)**. When the rotation is considered, Eq.(2) can be extended to any type of movement,
+
+Eq.(5): **inv(T_R) * p_rc - p_rr = p_const**  
+Note **p_const** is the position of the camera w.r.t the UAV, 
+
+
+Eq.(6): **p_rc(t1) - p_rc(t2) = R(t1) * p_rr(t1) - R(t2) * p_rr(t2)**  
+
+And the corresponding equation of Eq.(4) becomes 
+
+Eq.(7): **R(t1) * p_rr(t1) - R(t2) * p_rr(t2) = T_rc*Delta(p_cc)**
+
+
+#### 3. RANSAC
+In practice, there may be large noises in  **p_rr(t)** and **p_cc(t)** due to the inaccurate estimation of FCU and VIO. RANSAC is used to reduce the effect of outliers and find a projection matrix between **p_rr(t)** and **p_cc(t)**. We denote the projection matrix as **P**, then we need to find the closest transform **T_rc** (in SE(3)) to the projection matrix **P**, which is introduced in the next section. To use RANSAC, we reframe the transform linear system as follows.
+
 
 To estimate the 12 elements in the projection matrix, we need as least four pairs of **Delta(p_rr)** and **Delta(p_cc)**. Since we are using RANSAC, many more sample points will be collected and used. 
 
@@ -45,15 +67,6 @@ We use method 1 or method 2 to find the rotation matrix first, and then fix the 
 ## Sampling Strategy
 We introduce one sampling strategy to provide more accurate and less noisy data of **{Delta(p_rr)_i}** and **{Delta(p_cc)_i}**. Since VIO has a good pose estimation locally, **Delta(p_cc)** should be locally accurate and reliable. Thus, we sample position points from their odometry and then obtain **{Delta(p_rr)_i}** and **{Delta(p_cc)_i}** from the differences of successive points. The position points are sampled by a random Euclidean distance threshold, **d~ U(0, m)**, where **m** is the largest distance threshold between two sampling points. A position point will be added to the sample data once its distance to the previous sampling point is greater than a threshold. 
 
-## Future Work
-The above estimation method requires the movement to be translational. Here is an idea of expanding the calibration to any type of movement. Let us denote **P_rr** as UAV pose in UAV coordinates, **P_rr = [R_rr | p_rr]**. Then the UAV rotation transform is **R = [R_rr | 0]** in **SE(3)**. When the rotation is considered, Eq.(2) and Eq.(3) can be extended to any type of movement,
-
-Eq.(5): **inv(R) * p_rc - p_rr = p_const**  
-Eq.(6): **p_rc(t1) - p_rc(t2) = R(t1) * p_rr(t1) - R(t2) * p_rr(t2)**  
-
-And the corresponding equation of Eq.(4) becomes 
-
-Eq.(7): **R(t1) * p_rr(t1) - R(t2) * p_rr(t2) = T_rc*Delta(p_cc)**
 
 ## Appendix
 #### PX4 and Realsense T265 coordinate systems
