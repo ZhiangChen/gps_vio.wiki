@@ -36,22 +36,17 @@ Let us denote **P_rr** as UAV pose in UAV coordinates, **P_rr = [R_rr | p_rr]**.
 Eq.(5): **inv(P_rr) * p_rc - inv(P_rr) * p_rr = p_const**  
 Note **p_const** is the position of the camera w.r.t the UAV, thus Eq.(5) can also be written in the transformation form,
 
-Eq.(6): **inv(P_rr) * p_rc = [0 | t] inv(P_rr)**  
+Eq.(6): **inv(P_rr) * p_rc = [0 | t] * inv(P_rr)**  
+Substitute Eq.(6) to Eq.(1),
 
+**p_rc = P_rr * [0 | t] * inv(P_rr) = [R | t] p_cc**
 
-
-Eq.(6): **p_rc(t1) - p_rc(t2) = R(t1) * p_rr(t1) - R(t2) * p_rr(t2)**  
-
-And the corresponding equation of Eq.(4) becomes 
-
-Eq.(7): **R(t1) * p_rr(t1) - R(t2) * p_rr(t2) = T_rc*Delta(p_cc)**
-
+![img](https://github.com/ZhiangChen/gps_vio/blob/master/doc/translation_calib_linear_system.png)
 
 #### 3. RANSAC
-In practice, there may be large noises in  **p_rr(t)** and **p_cc(t)** due to the inaccurate estimation of FCU and VIO. RANSAC is used to reduce the effect of outliers and find a projection matrix between **p_rr(t)** and **p_cc(t)**. We denote the projection matrix as **P**, then we need to find the closest transform **T_rc** (in SE(3)) to the projection matrix **P**, which is introduced in the next section. To use RANSAC, we reframe the transform linear system as follows.
+In practice, there may be large noises in  **p_rr(t)** and **p_cc(t)** due to the inaccurate estimation of FCU and VIO. RANSAC is used to reduce the effect of outliers and find estimates of the rotation matrix and the translation matrix. We denote the projection matrix as **P**, which is composed of the estimated rotation matrix and translation matrix. Then we need to find the closest transform **T_rc** (in SE(3)) to the projection matrix **P**, which is introduced in the next section. 
 
-
-To estimate the 12 elements in the projection matrix, we need as least four pairs of **Delta(p_rr)** and **Delta(p_cc)**. Since we are using RANSAC, many more sample points will be collected and used. 
+To estimate the rotation matrix and the translation matrix, the minimal sample numbers depend on the number of unknown parameters in the above linear systems. However, since we are using RANSAC, many more sample points will be collected and used. 
 
 ## Estimating Transform from Projection
 There are several ways to estimate a transform (in SE(3)) from a projection matrix. 
