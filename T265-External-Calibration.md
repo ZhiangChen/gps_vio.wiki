@@ -31,10 +31,13 @@ From a bunch of **Delta(p_rr)** and **Delta(p_cc)** pairs, which can be separate
 Note only rotation matrix can be estimated if only translational motion is involved. 
 
 #### 2. Estimating Translation Matrix
-The above estimation method requires the movement to be translational. Here is an idea of expanding the calibration to any type of movement. Let us denote **P_rr** as UAV pose in UAV coordinates, **P_rr = [R_rr | p_rr]**. Then the UAV rotation transform is **T_R = [R_rr | 0]** in **SE(3)**. When the rotation is considered, Eq.(2) can be extended to any type of movement,
+Let us denote **P_rr** as UAV pose in UAV coordinates, **P_rr = [R_rr | p_rr]**. Then the UAV rotation transform is **T_R = [R_rr | 0]** in **SE(3)**. When the rotation is considered, Eq.(2) can be extended to any type of movement,
 
-Eq.(5): **inv(T_R) * p_rc - p_rr = p_const**  
-Note **p_const** is the position of the camera w.r.t the UAV, 
+Eq.(5): **inv(P_rr) * p_rc - inv(P_rr) * p_rr = p_const**  
+Note **p_const** is the position of the camera w.r.t the UAV, thus Eq.(5) can also be written in the transformation form,
+
+Eq.(6): **inv(P_rr) * p_rc = [0 | t] inv(P_rr)**  
+
 
 
 Eq.(6): **p_rc(t1) - p_rc(t2) = R(t1) * p_rr(t1) - R(t2) * p_rr(t2)**  
