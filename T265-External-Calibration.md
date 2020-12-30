@@ -43,6 +43,8 @@ Substitute Eq.(6) to Eq.(1),
 
 ![img](https://github.com/ZhiangChen/gps_vio/blob/master/doc/translation_calib_linear_system.png)
 
+From the above system, we know there is no solution when there is no rotation in **P_rr** (rotation matrix is an identity matrix). In practice, if the rotation matrix in **P_rr** is close to an identity matrix due to noises, we will discard the data.
+
 #### 3. RANSAC
 In practice, there may be large noises in  **p_rr(t)** and **p_cc(t)** due to the inaccurate estimation of FCU and VIO. RANSAC is used to reduce the effect of outliers and find estimates of the rotation matrix and the translation matrix. We denote the projection matrix as **P**, which is composed of the estimated rotation matrix and translation matrix. Then we need to find the closest transform **T_rc** (in SE(3)) to the projection matrix **P**, which is introduced in the next section. 
 
