@@ -28,7 +28,7 @@ Eq.(4): **Delta(p_rr) = Delta(p_rc) = T_rc*Delta(p_cc)**.
 From a bunch of **Delta(p_rr)** and **Delta(p_cc)** pairs, which can be separately sampled from FCU odometry and VIO odometry, we can only estimate the rotation matrix in **T_rc** using the above linear system, which is shown as follows.  
 ![img](https://github.com/ZhiangChen/gps_vio/blob/master/doc/linear_system_external_calib.png)
 
-Note only rotation matrix can be estimated if only translational motion is involved. 
+Note only rotation matrix can be estimated if only translational motion is involved. If there is only translation motion, the translational transform cannot be estimated. The reason will be explained in the following.
 
 #### 2. Estimating Translation Matrix
 Let us denote **P_rr** as UAV pose in UAV coordinates, **P_rr = [R_rr | p_rr]**. Then the UAV rotation transform is **T_R = [R_rr | 0]** in **SE(3)**. When the rotation is considered, Eq.(2) can be extended to any type of movement,
