@@ -36,10 +36,10 @@ Let us denote **P_rr** as UAV pose in UAV coordinates, **P_rr = [R_rr | p_rr]**.
 Eq.(5): **inv(P_rr) * p_rc - inv(P_rr) * p_rr = p_const**  
 Note **p_const** is the position of the camera w.r.t the UAV, thus Eq.(5) can also be written in the transformation form,
 
-Eq.(6): **inv(P_rr) * p_rc = [0 | t] * inv(P_rr)**  
+Eq.(6): **inv(P_rr) * p_rc = [0 | t] * inv(P_rr) * p_rr **  
 Substitute Eq.(6) to Eq.(1),
 
-**p_rc = P_rr * [0 | t] * inv(P_rr) = [R | t] p_cc**
+**p_rc = P_rr * [0 | t] * inv(P_rr) * p_rr = [R | t] p_cc**
 
 ![img](https://github.com/ZhiangChen/gps_vio/blob/master/doc/translation_calib_linear_system.png)
 
