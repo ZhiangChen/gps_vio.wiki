@@ -1,0 +1,1 @@
+Factor graph is used to estimate global UAV pose by fusing multiple modular sensors.
