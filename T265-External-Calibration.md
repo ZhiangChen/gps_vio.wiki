@@ -67,6 +67,10 @@ We use method 1 or method 2 to find the rotation matrix first, and then fix the 
 ## Sampling Strategy
 We introduce one sampling strategy to provide more accurate and less noisy data of **{Delta(p_rr)_i}** and **{Delta(p_cc)_i}**. Since VIO has a good pose estimation locally, **Delta(p_cc)** should be locally accurate and reliable. Thus, we sample position points from their odometry and then obtain **{Delta(p_rr)_i}** and **{Delta(p_cc)_i}** from the differences of successive points. The position points are sampled by a random Euclidean distance threshold, **d~ U(0, m)**, where **m** is the largest distance threshold between two sampling points. A position point will be added to the sample data once its distance to the previous sampling point is greater than a threshold. 
 
+## Simulation
+Given **T_rc** and **p_cc**, how can we get **p_rr**? This is useful to simulate other odometry when only one is available. **p_rr = T_rc * p_cc * T_cr**   
+![camera uav transform](https://github.com/ZhiangChen/gps_vio/blob/master/doc/camera_uav_transform.png)  
+
 
 ## Appendix
 #### PX4 and Realsense T265 coordinate systems
