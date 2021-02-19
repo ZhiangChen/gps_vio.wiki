@@ -60,7 +60,9 @@ http://people.csail.mit.edu/bkph/articles/Nearest_Orthonormal_Matrix.pdf
 
 #### 3. Frobenius-norm sense with SVD 
 ![img](https://github.com/ZhiangChen/gps_vio/blob/master/doc/frobenius-norm_sense_w_SVD.png)  
-More details can be found in Pose from known 3D points by Trym Vegard Haavardsholm (Appendix).
+More details can be found in Pose from known 3D points by Trym Vegard Haavardsholm (Appendix).  
+Note: there is an error in the slide. From SVD, **U** should be 3x3, and **S** should be 3x2. Thus **[r1, r2] = U S' V**, where **S'** should be a 3x2 identify matrix. The sign of **c_3** is determined by **det(R)=1**. Because we only estimate rotation matrix and then use it to find translation vector, we don't need find the scalar **lambda** to scale **t**. 
+
 #### 4. Iterative rotation matrix and translation
 We use method 1 or method 2 to find the rotation matrix first, and then fix the rotation matrix and run RANSAC to estimate the translation vector. For the next iteration, we fix the new translation vector, and run RANSAC and do the same process to estimate the rotation matrix. 
 
@@ -81,4 +83,4 @@ ENU(X East, Y North, and Z Up) has been used here.
 [Realsense T265 coordinate system](https://github.com/IntelRealSense/librealsense/blob/master/doc/t265.md)  
 ![realsense t265 external calibration](https://github.com/ZhiangChen/gps_vio/blob/master/doc/T265_sensor_extrinsics.png)
 
-[Pose from known 3D points by Trym Vegard Haavardsholm](https://www.uio.no/studier/emner/matnat/its/nedlagte-emner/UNIK4690/v16/forelesninger/lecture_5_2_pose_from_known_3d_points.pdf)
+[Pose from known 3D points by Trym Vegard Haavardsholm](https://drive.google.com/file/d/1lo3MblnKHhIVGF6Eqw3g7s9N22GOtTXt/view?usp=sharing)
