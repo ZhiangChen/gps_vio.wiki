@@ -53,7 +53,7 @@ To estimate the rotation matrix and the translation matrix, the minimal sample n
 ## Estimating Transform from Projection
 There are several ways to estimate a transform (in SE(3)) from a projection matrix. 
 #### 1. Rotation matrix (SO(3)) SVD
-This method is straightforward. **[U, S, V] = SVD(P)**. Then we get rotation matrix **R=UV**, and the translation vector is using **[t_1, t_2, t_3]**. (Need to check if there is a scaling problem because **det(R)=1**)
+This method is straightforward. **[U, S, V] = SVD(P)**, where **P** is sub-rotation-matrix in the projection matrix. Then we get rotation matrix **R=UV**, and the translation vector is directly using **[t_1, t_2, t_3]** from the projection matrix.
 
 #### 2. Nearest orthogonal matrix 
 http://people.csail.mit.edu/bkph/articles/Nearest_Orthonormal_Matrix.pdf
